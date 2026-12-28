@@ -34,6 +34,7 @@ import {
   resolveRef,
   STREAMED_QUERY_HELPER_NAME,
   toObjectString,
+  type StreamedQueryOptions,
   Verbs,
   getMutationInvalidatesRules,
   type MutationInvalidatesConfig,
@@ -935,6 +936,7 @@ const generateQueryImplementation = ({
   useDateStructuralSharing,
   isStreamedQuery,
   isStreamedEventStream,
+  refetchMode,
   adapter,
 }: {
   queryOption: {
@@ -985,6 +987,7 @@ const generateQueryImplementation = ({
   isStreamedQuery: boolean;
   /** Whether the streamed query reads Server-Sent Events. */
   isStreamedEventStream: boolean;
+  refetchMode?: StreamedQueryOptions['refetchMode'];
   adapter: FrameworkAdapter;
 }) => {
   const {
@@ -1306,7 +1309,9 @@ ${hookOptions}
       isStreamedQuery
         ? // In 5.86.0, a stream without entries resolves to `undefined`, which
           // TanStack Query rejects.
-          `async (${streamedQueryContext}) => (await experimental_streamedQuery({ streamFn: (${queryFnArguments}) => ${STREAMED_QUERY_HELPER_NAME}(${requestCall}) })(${streamedQueryContext})) ?? []`
+          `async (${streamedQueryContext}) => (await experimental_streamedQuery({ streamFn: (${queryFnArguments}) => ${STREAMED_QUERY_HELPER_NAME}(${requestCall})${
+            refetchMode ? `, refetchMode: '${refetchMode}'` : ''
+          } })(${streamedQueryContext})) ?? []`
         : `(${queryFnArguments}) => ${requestCall}`
     };
 
@@ -2078,6 +2083,7 @@ ${queryKeyFns}`;
         isStreamedQuery,
         isStreamedEventStream:
           isStreamedQuery && isEventStreamResponse(response, context, override),
+        refetchMode: query.streamedQuery?.refetchMode,
         adapter,
       });
     }
