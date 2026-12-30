@@ -299,10 +299,11 @@ function generateDefinition(
       .map((part) => part.trim().replaceAll(/^\(+|\)+$/g, ''))
       .includes('string');
   const isBinaryLikeContentType = (ct: string) => {
-    const lowerCt = ct.toLowerCase();
+    const lowerCt = ct.toLowerCase().split(';')[0].trim();
     return (
       lowerCt === 'application/octet-stream' ||
       lowerCt === 'application/pdf' ||
+      lowerCt === 'application/zip' ||
       lowerCt.startsWith('image/') ||
       lowerCt.startsWith('audio/') ||
       lowerCt.startsWith('video/') ||
@@ -359,7 +360,8 @@ function generateDefinition(
   // When no preference matched, keep the content-type heuristic so binary-like
   // types with no schema metadata still get the correct helper.
   const isBinaryResponse = preferredContentTypeMatch
-    ? responsesByPreference.some((r) => isSchemaBinary(r))
+    ? responsesByPreference.some((r) => isSchemaBinary(r)) ||
+      returnType.trim() === 'Blob'
     : contentTypesByPreference.some((ct) => isBinaryLikeContentType(ct)) ||
       responsesByPreference.some((r) => isSchemaBinary(r));
   const isReturnHttpResponse = value && value !== 'undefined';

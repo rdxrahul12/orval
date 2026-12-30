@@ -265,6 +265,7 @@ export function getMockScalar({
   const schemaContentMediaType = item.contentMediaType;
   if (
     !item.format &&
+    !item.contentEncoding &&
     isOctetStreamContentType(schemaContentMediaType) &&
     ALL_FORMAT.binary
   ) {
